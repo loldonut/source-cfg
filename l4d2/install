@@ -25,35 +25,54 @@ link_cfgs() {
     ln -sf "${CFG_PATH}/autoexec.cfg" "${STEAM_CFG_PATH}/autoexec.cfg"
     ln -sf "${CFG_PATH}/binds.cfg" "${STEAM_CFG_PATH}/binds.cfg"
 
+    while IFS=' ' read -ra C_PATHS; do
+        for cycler_full_path in "${C_PATHS[@]}"; do
+            cycler_name="$(basename "${cycler_full_path}")"
+            linked_path="${STEAM_CFG_PATH}/${cycler_name}"
+
+            ln -sf "${CYCLERS_PATH}/${cycler_name}" "${linked_path}"
+            print_linked "${cycler_name}" "${linked_path}"
+        done
+    done <<< "$CYCLERS"
+
     echo -e "\033[1mLinked steam version config files\033[0m"
     echo
 
     while IFS=' ' read -ra SR_PATHS; do
         for version_full_path in "${SR_PATHS[@]}"; do
             version=$(basename "${version_full_path}")
-            sr_path="${SR_OLDVERSIONS_PATH}/${version}/Left 4 Dead 2/left4dead2/cfg"
-            ln -sf "${CFG_PATH}/sr_autoexec.cfg" "${sr_path}/autoexec.cfg"
-            ln -sf "${CFG_PATH}/sr_binds.cfg" "${sr_path}/binds.cfg"
+
+            sr_base="${SR_OLDVERSIONS_PATH}/${version}"
+            sr_path="${sr_base}/Left 4 Dead 2"
+            sr_cfg="${sr_path}/left4dead2/cfg"
+
+            ln -sf "${CFG_PATH}/sr_autoexec.cfg" "${sr_cfg}/autoexec.cfg"
+            ln -sf "${CFG_PATH}/sr_binds.cfg" "${sr_cfg}/binds.cfg"
+
+            [[ -e "${sr_base}/game-params.txt" ]] && rm "${sr_base}/game-params.txt"
+
+            ln -sf "${CFG_PATH}/sr-game-params.txt" "${sr_base}/game-params.txt"
+            print_linked "game-params.txt" "${sr_base}/game-params.txt"
 
             echo -e "\033[1;33m[version]: ${version:5}\033[0m"
 
             while IFS=' ' read -ra C_PATHS; do
                 for cycler_full_path in "${C_PATHS[@]}"; do
                     cycler_name="$(basename "${cycler_full_path}")"
-                    linked_path="${sr_path}/${cycler_name}"
+                    linked_path="${sr_cfg}/${cycler_name}"
 
                     ln -sf "$CYCLERS_PATH/${cycler_name}" "${linked_path}"
                     print_linked "${cycler_name}" "${linked_path}"
                 done
             done <<< "$CYCLERS"
 
-            if [[ ! -d "${sr_path}" ]]; then
+            if [[ ! -d "${sr_cfg}" ]]; then
                 echo "Skipped ${version} DIRECTORY DOES NOT EXIST"
                 continue
             fi
 
-            print_linked "autoexec.cfg" "${sr_path}/autoexec.cfg"
-            print_linked "binds.cfg" "${sr_path}/binds.cfg"
+            print_linked "autoexec.cfg" "${sr_cfg}/autoexec.cfg"
+            print_linked "binds.cfg" "${sr_cfg}/binds.cfg"
         done
     done <<< "$VERSIONS"
 }

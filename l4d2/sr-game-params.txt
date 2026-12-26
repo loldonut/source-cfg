@@ -1,0 +1,1 @@
+-novid -lv -nojoy +snd_mixahead 0.056
